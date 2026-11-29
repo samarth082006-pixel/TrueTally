@@ -44,6 +44,15 @@ def credential(url: str) -> str:
     return vercel_oidc.get() if parts.scheme == "https" and parts.hostname == GATEWAY_HOST else ""
 
 
+def _reason(r: httpx.Response) -> str:
+    """Status plus the host's machine-readable error type. Never its message, which could echo document text."""
+    try:
+        kind = str(r.json()["error"]["type"])
+    except (ValueError, KeyError, TypeError):
+        kind = ""
+    return f"{r.status_code} {kind}".strip() if re.fullmatch(r"[a-z_]{1,60}", kind) else str(r.status_code)
+
+
 async def _chat(messages: list[dict], model: str, max_tokens: int) -> str:
     global _down_until
     s = get_settings()
@@ -67,7 +76,7 @@ async def _chat(messages: list[dict], model: str, max_tokens: int) -> str:
         return r.json()["choices"][0]["message"]["content"] or ""
     except (httpx.HTTPError, KeyError, IndexError, ValueError, TypeError) as e:
         _down_until = time.monotonic() + 20  # don't make every step wait on a dead endpoint
-        status = e.response.status_code if isinstance(e, httpx.HTTPStatusError) else ""
+        status = _reason(e.response) if isinstance(e, httpx.HTTPStatusError) else ""
         log.warning("llm call failed: %s %s", type(e).__name__, status)
         raise LLMUnavailable(f"{type(e).__name__} {status}".strip())
 
