@@ -18,6 +18,9 @@ grant select, insert, update, delete on
   public.profiles, public.purchases, public.documents, public.warranties,
   public.return_policies, public.subscriptions, public.reminders to authenticated;
 -- History and agent logs are append-only for users.
+-- Hosted projects grant everything by default, so take it back explicitly.
+revoke update, delete, truncate on public.purchase_events, public.agent_runs from authenticated;
+revoke truncate, references, trigger on all tables in schema public from authenticated;
 grant select, insert on public.purchase_events, public.agent_runs to authenticated;
 grant all on all tables in schema public to service_role;
 

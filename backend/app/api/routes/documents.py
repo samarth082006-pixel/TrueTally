@@ -85,6 +85,9 @@ async def analyze(document_id: UUID, u: CurrentUser, jobs: BackgroundTasks):
         return present(doc)
     doc = (await u.db.update("documents", {"id": f"eq.{document_id}", "user_id": f"eq.{u.id}"}, {
         "processing_status": "reading", "error_message": None, "draft": None, "processing_started_at": orchestrator.now()}))[0]
+    if get_settings().vercel:
+        await orchestrator.analyze(u, doc)
+        return present(await load(u, document_id))
     jobs.add_task(orchestrator.analyze, u, doc)
     return present(doc)
 

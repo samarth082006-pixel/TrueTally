@@ -372,3 +372,12 @@ def test_cors_and_health(client):
     ok = client.options("/api/v1/purchases", headers={"Origin": "http://localhost:3000", "Access-Control-Request-Method": "GET"})
     bad = client.options("/api/v1/purchases", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
     assert ok.headers["access-control-allow-origin"] == "http://localhost:3000" and "access-control-allow-origin" not in bad.headers
+
+
+def test_inline_analysis_finishes_before_responding(alice, monkeypatch):
+    """The mode used on Vercel."""
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "vercel", "1")
+    doc = upload(alice, "aster-laptop-invoice.pdf", "application/pdf").json()
+    r = alice.call("POST", f"/documents/{doc['id']}/analyze")
+    assert r.status_code == 202 and r.json()["processing_status"] == "ready" and r.json()["draft"]["fields"]["total_amount"]["value"] == 65000

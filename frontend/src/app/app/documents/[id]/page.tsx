@@ -2,8 +2,8 @@
 
 import { AlertTriangle, Check, LoaderCircle } from "lucide-react"
 import Link from "next/link"
-import { useParams, useRouter } from "next/navigation"
-import { useEffect, useState } from "react"
+import { useParams, useRouter, useSearchParams } from "next/navigation"
+import { Suspense, useEffect, useState } from "react"
 import { toast } from "sonner"
 
 import { DocumentViewer } from "@/components/purchases/document-viewer"
@@ -44,13 +44,20 @@ function Processing({ status }: { status: DocStatus }) {
   )
 }
 
-export default function Review() {
+function Review() {
   const { id } = useParams<{ id: string }>()
   const router = useRouter()
   const [byHand, setByHand] = useState(false)
+  // Between asking for analysis and the server reporting it has begun. Gives up after 15 seconds.
+  const [starting, setStarting] = useState(useSearchParams().get("started") === "1")
+  useEffect(() => {
+    if (!starting) return
+    const t = setTimeout(() => setStarting(false), 15_000)
+    return () => clearTimeout(t)
+  }, [starting])
   const { data: profile } = useApi<Profile>("/profile")
   const { data: doc, error, mutate } = useApi<DocumentRecord>(`/documents/${id}`, {
-    refreshInterval: (d) => (d && BUSY.includes(d.processing_status) ? 1200 : 0),
+    refreshInterval: (d) => (d && (starting || BUSY.includes(d.processing_status)) ? 1200 : 0),
   })
   const status = doc?.processing_status
   const purchaseId = doc?.purchase_id
@@ -60,11 +67,13 @@ export default function Review() {
   }, [purchaseId, router])
 
   async function analyze() {
+    setStarting(true)
     try {
       await api(`/documents/${id}/analyze`, { method: "POST" })
     } catch (e) {
       toast.error(message(e))
     }
+    setStarting(false)
     await mutate()
   }
   async function discard() {
@@ -149,7 +158,7 @@ export default function Review() {
                 onSaved={saved}
               />
             </>
-          ) : status === "failed" || status === "uploaded" ? (
+          ) : (status === "failed" || status === "uploaded") && !starting ? (
             <Panel>
               <div className="space-y-5 p-6">
                 <p role="alert" className="text-sm">{doc.error_message ?? "This document hasn't been read yet."}</p>
@@ -167,4 +176,8 @@ export default function Review() {
       </div>
     </>
   )
+}
+
+export default function Page() {
+  return <Suspense><Review /></Suspense>
 }

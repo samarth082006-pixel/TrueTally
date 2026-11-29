@@ -41,4 +41,5 @@ export const REMINDER_LABELS: Record<ReminderType, string> = {
 }
 
 export const ACCEPT = "image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf"
-export const MAX_MB = 10
+/** Must not exceed the API host limit. Vercel functions accept 4.5 MB bodies. */
+export const MAX_MB = Number(process.env.NEXT_PUBLIC_MAX_UPLOAD_MB) || 10

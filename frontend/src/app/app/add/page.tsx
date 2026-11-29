@@ -47,8 +47,9 @@ function Add() {
     setProgress(0)
     try {
       const doc = await uploadDocument<DocumentRecord>(file, {}, setProgress)
-      await api(`/documents/${doc.id}/analyze`, { method: "POST" })
-      router.push(`/app/documents/${doc.id}`)
+      // Not awaited: some hosts answer only when reading finishes. The next page polls.
+      api(`/documents/${doc.id}/analyze`, { method: "POST" }).catch((e) => toast.error(message(e)))
+      router.push(`/app/documents/${doc.id}?started=1`)
     } catch (e) {
       toast.error(message(e))
       setProgress(null)

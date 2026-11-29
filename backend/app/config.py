@@ -25,6 +25,8 @@ class Settings(BaseSettings):
 
     ocr_engine: str = "auto"  # auto | paddle | rapid
     max_upload_mb: int = 10
+    # Vercel sets VERCEL=1. Work left after a response may be frozen there, so analysis runs inside the request.
+    vercel: str = ""
     max_pdf_pages: int = 10
 
     frontend_url: str = "http://localhost:3000"
