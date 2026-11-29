@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: truetally-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    # RapidOCR needs more than the 512 MB of the free and starter plans.
+    plan: standard
+    healthCheckPath: /api/v1/health
+    envVars:
+      - { key: ENVIRONMENT, value: production }
+      - { key: SUPABASE_BUCKET, value: documents }
+      - { key: OCR_ENGINE, value: auto }
+      - { key: LLM_DISABLE_THINKING, value: "false" }
+      - { key: SUPABASE_URL, sync: false }
+      - { key: SUPABASE_ANON_KEY, sync: false }
+      - { key: SUPABASE_SERVICE_ROLE_KEY, sync: false }
+      - { key: SUPABASE_JWT_SECRET, sync: false }
+      - { key: LLM_API_URL, sync: false }
+      - { key: LLM_API_KEY, sync: false }
+      - { key: LLM_MODEL, sync: false }
+      - { key: FRONTEND_URL, sync: false }
