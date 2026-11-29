@@ -4,7 +4,7 @@ Run on 30 November 2026, Windows 11, Python 3.12, Node 24, against the [local st
 
 | Suite | Result |
 |---|---|
-| `pytest tests/test_units.py` | 65 passed |
+| `pytest tests/test_units.py` | 66 passed |
 | `pytest tests/test_flows.py` | 30 passed |
 | `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all steps passed |
 | `ruff check` | clean |
@@ -29,15 +29,15 @@ browser; empty states; offline page; password recovery link; account deletion.
 Checked by hand in Chrome on https://truetally.vercel.app with the API on Vercel and hosted Supabase (real Auth and Storage):
 sign-up, image upload with RapidOCR, PDF upload, review, save with two reminders, dashboard, Return Radar, the warranty question,
 a no-match question, claim draft, duplicate warning. Anonymous access is refused by every table checked and by the API.
+A different user id, tested in SQL under the `authenticated` role, reads 0 rows from all nine tables and 0 files while the owner's exist.
 
 ## Not tested
 
-- **Two users against the hosted project.** Cross-user denial was tested on the local stack with the same policies.
 - **Account deletion in production.** It needs `SUPABASE_SERVICE_ROLE_KEY`.
 - **Render.** The blueprint has not been run.
 
-- **A live language model.** The model path ran against scripted replies and a local HTTP stub, not a real Qwen endpoint.
-  Extraction accuracy with a model is unmeasured.
+- **A live language model.** Requests reach Vercel AI Gateway with the deployment's identity but return 403 `customer_verification_required`
+  until the Vercel team adds a payment method. Extraction accuracy with a model is unmeasured.
 - **Delivery of emails** for confirmation and password reset. The recovery link itself was tested.
 - **The Docker image.** Docker wasn't available.
 - **Real photographs of receipts.** The image sample is synthetic. Installing the PWA and camera capture weren't tried on a phone.

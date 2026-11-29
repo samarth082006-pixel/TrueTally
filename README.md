@@ -49,7 +49,8 @@ The blueprint builds with RapidOCR. To use PaddleOCR set the Docker build argume
 
 **Vercel (API, instead of Render).** Import the repo a second time with Root Directory `backend`. Set the backend variables plus
 `OCR_ENGINE=rapid` and `MAX_UPLOAD_MB=4` here, and `NEXT_PUBLIC_MAX_UPLOAD_MB=4` on the frontend, since functions accept 4.5 MB bodies.
-Reading runs inside the request there. Rate limits are per instance.
+Set `LLM_API_URL=https://ai-gateway.vercel.sh/v1` and `LLM_MODEL` to use AI Gateway with no key: the API sends the deployment's own identity
+(the team needs a payment method on file). Reading runs inside the request there. Rate limits are per instance.
 
 **Vercel (frontend).** Import the repo, set Root Directory to `frontend`, add the three `NEXT_PUBLIC_*` variables.
 Then set `FRONTEND_URL` on Render to the exact Vercel origin (comma-separate several) so CORS allows it.
