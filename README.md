@@ -7,6 +7,8 @@ Upload a receipt, see each extracted value beside the words it came from, fix an
 into your vault, its deadlines go on Return Radar, and you can ask "Which of my warranties expire next month?" and get an
 answer built only from your own records.
 
+Live demo: https://truetally.vercel.app
+
 ## Layout
 
 | Path | Contents |
@@ -44,6 +46,10 @@ UI says so.
 
 **Render (API).** New > Blueprint, pick this repo (`render.yaml`), fill in the secret values. Health check: `/api/v1/health`.
 The blueprint builds with RapidOCR. To use PaddleOCR set the Docker build argument `WITH_PADDLE=true` and use an instance with at least 2 GB RAM.
+
+**Vercel (API, instead of Render).** Import the repo a second time with Root Directory `backend`. Set the backend variables plus
+`OCR_ENGINE=rapid` and `MAX_UPLOAD_MB=4` here, and `NEXT_PUBLIC_MAX_UPLOAD_MB=4` on the frontend, since functions accept 4.5 MB bodies.
+Reading runs inside the request there. Rate limits are per instance.
 
 **Vercel (frontend).** Import the repo, set Root Directory to `frontend`, add the three `NEXT_PUBLIC_*` variables.
 Then set `FRONTEND_URL` on Render to the exact Vercel origin (comma-separate several) so CORS allows it.

@@ -3,6 +3,7 @@
 import { Download, ExternalLink } from "lucide-react"
 import { toast } from "sonner"
 
+import { PdfPages } from "@/components/purchases/pdf-pages"
 import { Button } from "@/components/ui/button"
 import { ErrorState } from "@/components/ui/states"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -36,9 +37,7 @@ export function DocumentViewer({ id, name }: { id: string; name: string }) {
       ) : !data ? (
         <Skeleton className="h-96 w-full rounded-lg" />
       ) : data.mime_type === "application/pdf" ? (
-        <object data={data.url} type="application/pdf" aria-label={name} className="h-[68vh] w-full rounded-lg bg-white">
-          <p className="p-6 text-sm text-neutral-700">This browser can&apos;t show PDFs here. Use the open button above.</p>
-        </object>
+        <PdfPages url={data.url} name={name} />
       ) : (
         // eslint-disable-next-line @next/next/no-img-element -- short-lived signed URL
         <img src={data.url} alt={`Uploaded document ${name}`} className="max-h-[75vh] w-full rounded-lg bg-white object-contain" />
