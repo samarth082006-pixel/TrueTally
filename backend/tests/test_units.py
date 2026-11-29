@@ -355,3 +355,18 @@ def test_llm_http_contract(monkeypatch):
     assert engine == "model" and err is None and p.total_amount.value == 2499.0
     assert seen["path"] == "/v1/chat/completions" and seen["auth"] == "Bearer k" and seen["body"]["model"] == "qwen"
     assert seen["body"]["chat_template_kwargs"] == {"enable_thinking": False} and "<document>" in seen["body"]["messages"][1]["content"]
+
+
+def test_deployment_identity_goes_only_to_the_gateway(monkeypatch):
+    from app.config import get_settings
+    monkeypatch.setattr(get_settings(), "llm_api_key", "")
+    mark = llm.vercel_oidc.set("identity")
+    try:
+        assert llm.credential("https://ai-gateway.vercel.sh/v1/chat/completions") == "identity"
+        for url in ("http://ai-gateway.vercel.sh/v1", "https://ai-gateway.vercel.sh.evil.example/v1", "https://evil.example/?ai-gateway.vercel.sh",
+                    "https://ai-gateway.vercel.sh@evil.example/v1", "https://other.example/v1"):
+            assert llm.credential(url) == "", url
+        monkeypatch.setattr(get_settings(), "llm_api_key", "k")
+        assert llm.credential("https://other.example/v1") == "k"
+    finally:
+        llm.vercel_oidc.reset(mark)

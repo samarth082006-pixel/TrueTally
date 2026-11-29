@@ -22,6 +22,8 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 60
     # Qwen3 servers (vLLM, llama.cpp) accept this; leave off for hosts that reject it.
     llm_disable_thinking: bool = False
+    # JSON merged into each request, for host-specific options such as provider pinning.
+    llm_extra_body: dict = {}
 
     ocr_engine: str = "auto"  # auto | paddle | rapid
     max_upload_mb: int = 10

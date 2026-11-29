@@ -1,9 +1,10 @@
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.agents import llm
 from app.api.routes import account, ai, dashboard, documents, purchases, reminders, subscriptions
 from app.config import get_settings
 from app.services import supabase
@@ -24,6 +25,18 @@ DOCS = None if settings.environment == "production" else "/docs"
 app = FastAPI(title="TrueTally API", version="1.0.0", lifespan=lifespan, docs_url=DOCS, redoc_url=None,
               openapi_url="/openapi.json" if DOCS else None)
 errors.install(app)
+
+
+if settings.vercel:
+    @app.middleware("http")
+    async def deployment_identity(request: Request, call_next):
+        token = llm.vercel_oidc.set(request.headers.get("x-vercel-oidc-token", ""))
+        try:
+            return await call_next(request)
+        finally:
+            llm.vercel_oidc.reset(token)
+
+
 app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_methods=["GET", "POST", "PATCH", "DELETE"],
                    allow_headers=["Authorization", "Content-Type"], max_age=600)
 
