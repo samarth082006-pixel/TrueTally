@@ -20,7 +20,8 @@ count year month week day days months years weeks today yesterday tomorrow last 
 earliest first most least expensive cheapest costliest highest lowest over above below less than more between before after since until
 during up about around subscription subscriptions subscribed renew renews renewal renewals renewing maintenance only just also currently
 now rupees rs inr usd own owned record records history file files copy original store shop merchant seller ever anything something
-everything them they their his her out so far claim check worth value using use eligible open run running""".split()) | set(MONTHS)
+everything them they their his her out so far claim check worth value using use eligible open run running
+send sent sending back bring take exchange gear""".split()) | set(MONTHS)
 CATEGORY_WORDS = {"electronics": "Electronics", "electronic": "Electronics", "gadgets": "Electronics", "gadget": "Electronics",
                   "appliances": "Appliances", "appliance": "Appliances", "furniture": "Home & Furniture", "fashion": "Fashion",
                   "clothes": "Fashion", "clothing": "Fashion", "beauty": "Beauty & Health", "health": "Beauty & Health",
@@ -76,7 +77,7 @@ def rules(question: str, today: date, merchants: list[str]) -> SearchCriteria:
         c.intent = "subscriptions"
     elif re.search(r"warrant|guarantee", q) and not re.search(r"invoice|receipt|document", q):
         c.intent = "warranties"
-    elif re.search(r"\breturn(?!ed)|refund|replace|exchange", q):
+    elif re.search(r"\breturn(?!ed)|refund|replace|exchange|\b(send|bring|take)\b.{0,20}\bback\b", q):
         c.intent = "returns"
     elif re.search(r"deadline|reminder|\bdue\b|maintenance", q):
         c.intent = "reminders"

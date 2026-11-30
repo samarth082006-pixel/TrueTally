@@ -4,7 +4,7 @@ Run on 30 November 2026, Windows 11, Python 3.12, Node 24, against the [local st
 
 | Suite | Result |
 |---|---|
-| `pytest tests/test_units.py` | 76 passed |
+| `pytest tests/test_units.py` | 79 passed |
 | `pytest tests/test_flows.py` | 30 passed |
 | `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all 41 steps passed, five runs in a row |
 | `ruff check` | clean |
@@ -39,8 +39,8 @@ On the live site only the dialog was checked: it shows the email and stays disab
 
 - **Render.** The blueprint has not been run.
 
-- **A live language model.** Requests reach Vercel AI Gateway with the deployment's identity but return 403 `customer_verification_required`
-  until the Vercel team adds a payment method. Extraction accuracy with a model is unmeasured.
+- **Model accuracy at scale.** On 2026-11-30 the live site used Groq `openai/gpt-oss-120b`: one sample PDF was read correctly (three agents)
+  and four search questions were answered, two of them wrongly because everyday wording was taken for product names. That is fixed and tested.
 - **Delivery of emails** for confirmation and password reset. The recovery link itself was tested.
 - **The Docker image.** Docker wasn't available.
 - **Real photographs of receipts.** The image sample is synthetic. Installing the PWA and camera capture weren't tried on a phone.

@@ -429,3 +429,18 @@ def test_demo_records_never_collide_with_the_sample_documents():
     assert not {"SH-7731", "NGE-20418"} & {r["invoice"] for r in records}
     assert not {"Lumen Wireless Headphones", "Aster Book 14 Laptop"} & {r["product"] for r in records}
     assert [purchase_agent.categorise(r["product"]) for r in records] == ["Electronics"] * 3
+
+
+# everyday wording ---------------------------------------------------------------
+@pytest.mark.parametrize("question", ["what could I still send back to the shop this week?", "which things can I take back this week?"])
+def test_sending_back_means_returns_and_is_not_a_product(question):
+    base = search_agent.rules(question, TODAY, [])
+    model = search_agent.validate(SearchCriteria(intent="returns", terms=["send", "back"]), base, question)
+    for c in (base, model):
+        assert c.intent == "returns" and c.terms == [] and c.state == "active" and c.date.preset == "this_week"
+
+
+def test_audio_gear_finds_headphones():
+    assert search_agent.rules("how much have I spent on audio gear?", TODAY, []).terms == ["audio"]
+    assert term_matches("audio", {"product_name": "Lumen Wireless Headphones"})
+    assert not term_matches("audio", {"product_name": "Vireo Air 13 Laptop"})

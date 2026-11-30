@@ -13,6 +13,7 @@ from app.utils.money import fmt
 SYNONYMS = {"phone": ["smartphone", "mobile"], "smartphone": ["phone"], "mobile": ["smartphone", "phone"], "cell": ["smartphone"],
             "watch": ["smartwatch"], "tv": ["television"], "television": ["tv"], "laptop": ["notebook", "macbook", "ultrabook"],
             "computer": ["laptop", "desktop", "pc"], "fridge": ["refrigerator"], "refrigerator": ["fridge"],
+            "audio": ["headphone", "earphone", "earbud", "headset", "speaker"],
             "earphone": ["headphone", "earbud"], "headphone": ["earphone", "headset"], "headset": ["headphone"],
             "earbud": ["earphone", "buds"], "washer": ["washing"], "ac": ["conditioner"], "bike": ["bicycle"]}
 NOUN = {"warranties": ("warranty", "warranties"), "returns": ("return or replacement period", "return or replacement periods")}
