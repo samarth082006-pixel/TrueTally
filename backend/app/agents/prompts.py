@@ -58,7 +58,8 @@ date: null or {"preset": ..., "n": int, "year": int, "month": int}. preset is on
 price_min, price_max: numbers or null
 state: for warranties/returns: expiring | active (still valid) | expired | any
 sort: newest | oldest | price_high | price_low
-limit: 1-50"""
+limit: 1-50
+Leave out any field the question doesn't mention."""
 
 CLAIM = """You write a short, polite customer-support message from a buyer to a seller or manufacturer.
 Use only the FACTS given. Never add a date, price, number, policy, law or promise that is not in FACTS.

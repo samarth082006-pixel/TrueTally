@@ -4,9 +4,9 @@ Run on 30 November 2026, Windows 11, Python 3.12, Node 24, against the [local st
 
 | Suite | Result |
 |---|---|
-| `pytest tests/test_units.py` | 79 passed |
-| `pytest tests/test_flows.py` | 30 passed |
-| `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all 41 steps passed, five runs in a row |
+| `pytest tests/test_units.py` | 83 passed |
+| `pytest tests/test_flows.py` | 30 passed (before the search wording and reply-format changes) |
+| `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all 41 steps passed, five runs in a row (before the same changes) |
 | `ruff check` | clean |
 | `npm run lint` | 0 errors, 2 warnings (deliberate full-page redirects) |
 | `npm run build` | passes |

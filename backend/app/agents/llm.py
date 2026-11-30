@@ -70,6 +70,7 @@ async def _chat(messages: list[dict], model: str, max_tokens: int) -> str:
         async with httpx.AsyncClient(timeout=s.llm_timeout_seconds) as c:
             r = await c.post(url, json=payload, headers=headers)
             if r.status_code == 400:  # some hosts reject json_object; the prompt and validators still apply
+                log.info("llm retry without response_format: %s", _reason(r))
                 payload.pop("response_format")
                 r = await c.post(url, json=payload, headers=headers)
         r.raise_for_status()
@@ -101,6 +102,8 @@ async def complete(system: str, user: str, schema: type[T], image_url: str | Non
                 break
             problem = "; ".join(f"{'.'.join(map(str, x['loc']))}: {x['msg']}" for x in e.errors()[:5]) \
                 if isinstance(e, ValidationError) else "not a JSON object"
+            fields = ",".join(".".join(map(str, x["loc"])) for x in e.errors()[:5]) if isinstance(e, ValidationError) else "json"
+            log.warning("llm reply needed a repair: %s %s", schema.__name__, fields)  # field names only, never values
             messages += [{"role": "assistant", "content": raw[:4000]},
                          {"role": "user", "content": f"That was invalid ({problem}). Reply with only the corrected JSON object."}]
     raise LLMUnavailable("invalid_output")

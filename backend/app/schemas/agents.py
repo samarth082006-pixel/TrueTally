@@ -1,7 +1,7 @@
 """Agent contracts. Models fill these; the validators decide what survives."""
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 
 class Loose(BaseModel):
@@ -126,6 +126,19 @@ class SearchCriteria(Loose):
     state: Literal["expiring", "active", "expired", "any"] = "any"
     sort: Literal["newest", "oldest", "price_high", "price_low"] = "newest"
     limit: int = Field(default=20, ge=1, le=50)
+
+    @model_validator(mode="before")
+    @classmethod
+    def unspecified(cls, v):
+        """Models write null or "" for "not specified", which means the default. A filter without a preset is no filter."""
+        if not isinstance(v, dict):
+            return v
+        v = {k: x for k, x in v.items() if x is not None and x != ""}
+        when = v.get("date")
+        if isinstance(when, dict):
+            when = {k: x for k, x in when.items() if x not in (None, "", 0)}
+            v["date"] = when if "preset" in when else None
+        return v
 
 
 class ClaimDraft(Loose):

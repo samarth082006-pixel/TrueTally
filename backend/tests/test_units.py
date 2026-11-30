@@ -444,3 +444,20 @@ def test_audio_gear_finds_headphones():
     assert search_agent.rules("how much have I spent on audio gear?", TODAY, []).terms == ["audio"]
     assert term_matches("audio", {"product_name": "Lumen Wireless Headphones"})
     assert not term_matches("audio", {"product_name": "Vireo Air 13 Laptop"})
+
+
+@pytest.mark.parametrize("extra", [
+    {"state": None, "sort": None, "limit": None, "terms": None, "category": "", "date": None},
+    {"state": "", "date": {"preset": None, "n": None}}, {"date": {"preset": "this_week", "n": 0, "year": 0, "month": 0}},
+])
+def test_unspecified_search_fields_need_no_second_call(model, extra):
+    calls = model(json.dumps({"intent": "returns", **extra}))
+    c, engine, err = run(search_agent.run("what can I still return this week?", TODAY, []))
+    assert engine == "model" and err is None and len(calls) == 1
+    assert c.intent == "returns" and c.state == "active" and c.date.preset == "this_week"
+
+
+def test_invalid_search_intent_is_still_rejected(model):
+    calls = model(json.dumps({"intent": "drop_table"}))
+    _, engine, err = run(search_agent.run("what can I still return this week?", TODAY, []))
+    assert engine == "rules" and err == "invalid_output" and len(calls) == 2
