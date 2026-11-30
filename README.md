@@ -3,11 +3,32 @@
 **Your purchases deserve a memory.** TrueTally turns receipts and invoices into purchase records you've checked, then
 watches the return, warranty and renewal dates that follow.
 
-Upload a receipt, see each extracted value beside the words it came from, fix anything wrong, confirm. The purchase goes
-into your vault, its deadlines go on Return Radar, and you can ask "Which of my warranties expire next month?" and get an
-answer built only from your own records.
+**Live demo:** https://truetally.vercel.app
 
-Live demo: https://truetally.vercel.app
+## The problem
+
+People miss return windows, forget warranties, and can't find the receipt when something breaks. Expense trackers record
+where the money went, but not the rights that came with the purchase, and those expire quietly.
+
+## The solution
+
+Upload a receipt, see extracted values beside the words they came from, fix anything wrong, and confirm. Nothing becomes a
+purchase record until you do. Then:
+
+- **Return Radar** shows return, replacement, warranty and renewal deadlines by urgency. Code calculates the dates, not AI.
+- **Money at Risk** shows what you paid for items with a deadline in the next 30 days.
+- **Purchase Time Machine** answers questions such as "Which of my warranties expire next month?" from your own records.
+- **Claim Assistant** drafts a message from confirmed facts. It never contacts a seller.
+
+AI proposes and code checks: extracted values must be traceable to the document, missing values stay blank, and if the model
+is unavailable the app falls back to pattern matching and says so.
+
+## Try it in two minutes
+
+1. Register at the live demo. Any email works; no card or bank connection.
+2. Click **Load demo records**, then look at **Overview** and **Return Radar**.
+3. Open **Add purchase > Invoice (PDF)**, check the evidence, and confirm.
+4. In **AI Purchase Search**, ask "Which of my warranties expire next month?"
 
 ## Layout
 
@@ -50,7 +71,8 @@ The blueprint builds with RapidOCR. To use PaddleOCR set the Docker build argume
 **Vercel (API, instead of Render).** Import the repo a second time with Root Directory `backend`. Set the backend variables plus
 `OCR_ENGINE=rapid` and `MAX_UPLOAD_MB=4` here, and `NEXT_PUBLIC_MAX_UPLOAD_MB=4` on the frontend, since functions accept 4.5 MB bodies.
 Set `LLM_API_URL=https://ai-gateway.vercel.sh/v1` and `LLM_MODEL` to use AI Gateway with no key: the API sends the deployment's own identity
-(the team needs a payment method on file). Reading runs inside the request there. Rate limits are per instance.
+(the team needs a payment method on file). The live demo uses Groq instead: `LLM_API_URL=https://api.groq.com/openai/v1`,
+`LLM_MODEL=openai/gpt-oss-120b` and an `LLM_API_KEY`. Reading runs inside the request there. Rate limits are per instance.
 
 **Vercel (frontend).** Import the repo, set Root Directory to `frontend`, add the three `NEXT_PUBLIC_*` variables.
 Then set `FRONTEND_URL` on Render to the exact Vercel origin (comma-separate several) so CORS allows it.
