@@ -1,7 +1,9 @@
 import asyncio
 import json
 from datetime import date
+from types import SimpleNamespace
 
+import httpx
 import jwt
 import pytest
 
@@ -370,3 +372,41 @@ def test_deployment_identity_goes_only_to_the_gateway(monkeypatch):
         assert llm.credential("https://other.example/v1") == "k"
     finally:
         llm.vercel_oidc.reset(mark)
+
+
+# account deletion ------------------------------------------------------------
+def delete_account_with(monkeypatch, check_status):
+    from app.api.routes import account
+    calls = []
+
+    async def send(method, path, token, headers=None):
+        assert path == "/auth/v1/admin/users/u1" and token == headers["apikey"] == "test-key"
+        calls.append(method)
+        return httpx.Response(check_status if method == "GET" else 200)
+
+    async def select(*_):
+        return [{"file_path": "u1/a.pdf"}]
+
+    async def remove(_, paths):
+        calls.append(tuple(paths))
+
+    monkeypatch.setattr(account, "send", send)
+    monkeypatch.setattr(account, "get_settings", lambda: SimpleNamespace(supabase_service_role_key="test-key"))
+    monkeypatch.setattr(account.storage_service, "remove", remove)
+    error = None
+    try:
+        run(account.delete_account(None, SimpleNamespace(id="u1", db=SimpleNamespace(select=select))))
+    except ApiError as e:
+        error = e
+    return calls, error
+
+
+@pytest.mark.parametrize("status", [401, 403, 404, 500])
+def test_rejected_key_deletes_nothing(monkeypatch, status):
+    calls, error = delete_account_with(monkeypatch, status)
+    assert calls == ["GET"] and error is not None and "Nothing was deleted" in str(vars(error))
+
+
+def test_working_key_deletes_files_then_account(monkeypatch):
+    calls, error = delete_account_with(monkeypatch, 200)
+    assert calls == ["GET", ("u1/a.pdf",), "DELETE"] and error is None

@@ -44,9 +44,16 @@ async def delete_account(body: DeleteAccountIn, u: CurrentUser):
     key = get_settings().supabase_service_role_key
     if not key:
         raise ApiError(503, "not_configured", "Account deletion isn't configured on this server.")
+    admin = {"path": f"/auth/v1/admin/users/{u.id}", "token": key, "headers": {"apikey": key}}
+    # Prove the key works before anything is deleted; a bad key must not cost the user their files.
+    check = await send("GET", **admin)
+    if check.status_code in (401, 403):
+        raise ApiError(503, "not_configured", "Account deletion isn't configured correctly on this server. Nothing was deleted.")
+    if check.status_code >= 400:
+        raise ApiError(502, "auth_error", "Your account couldn't be deleted. Nothing was deleted. Try again.")
     docs = await u.db.select("documents", {"user_id": f"eq.{u.id}", "select": "file_path", "limit": 10000})
     for i in range(0, len(docs), 100):
         await storage_service.remove(u.db, [x["file_path"] for x in docs[i:i + 100]])
-    r = await send("DELETE", f"/auth/v1/admin/users/{u.id}", key, headers={"apikey": key})
+    r = await send("DELETE", **admin)
     if r.status_code >= 400:
         raise ApiError(502, "auth_error", "Your account couldn't be deleted. Try again.")

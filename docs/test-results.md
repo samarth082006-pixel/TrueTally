@@ -4,7 +4,7 @@ Run on 30 November 2026, Windows 11, Python 3.12, Node 24, against the [local st
 
 | Suite | Result |
 |---|---|
-| `pytest tests/test_units.py` | 66 passed |
+| `pytest tests/test_units.py` | 71 passed |
 | `pytest tests/test_flows.py` | 30 passed |
 | `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all steps passed |
 | `ruff check` | clean |
@@ -33,7 +33,7 @@ A different user id, tested in SQL under the `authenticated` role, reads 0 rows 
 
 ## Not tested
 
-- **Account deletion in production.** It needs `SUPABASE_SERVICE_ROLE_KEY`.
+- **Account deletion in production.** The key is set but unused so far. The check that the key works before anything is deleted has unit tests; the full flow has not been rerun since that check was added.
 - **Render.** The blueprint has not been run.
 
 - **A live language model.** Requests reach Vercel AI Gateway with the deployment's identity but return 403 `customer_verification_required`
