@@ -12,7 +12,7 @@ from app.agents.orchestrator import compute_deadlines
 from app.dependencies import decode_token
 from app.schemas.agents import ActionPlan, ClaimDraft, Extracted, PolicyExtraction, PurchaseExtraction, SearchCriteria
 from app.schemas.api import DeleteAccountIn
-from app.services import pdf_service, reminder_service
+from app.services import demo_service, pdf_service, reminder_service
 from app.services.search_service import term_matches
 from app.utils import dates, money
 from app.utils.errors import ApiError
@@ -421,3 +421,11 @@ def test_confirmation_ignores_case_and_spaces(monkeypatch):
 def test_working_key_deletes_files_then_account(monkeypatch):
     calls, error = delete_account_with(monkeypatch, 200)
     assert calls == ["GET", ("u1/a.pdf",), "DELETE"] and error is None
+
+
+# demo records -----------------------------------------------------------------
+def test_demo_records_never_collide_with_the_sample_documents():
+    records = demo_service.records(TODAY)
+    assert not {"SH-7731", "NGE-20418"} & {r["invoice"] for r in records}
+    assert not {"Lumen Wireless Headphones", "Aster Book 14 Laptop"} & {r["product"] for r in records}
+    assert [purchase_agent.categorise(r["product"]) for r in records] == ["Electronics"] * 3

@@ -42,12 +42,13 @@ def invoice_pdf(rows: list[tuple[str, str]], merchant: str, product: str, price:
 
 
 def records(today: date) -> list[dict]:
+    # Products and invoices differ from the two sample documents, so a sample can be added alongside these.
     laptop_end = dates.add_months(today.replace(day=1), 1).replace(day=15)  # mid next month
     return [
-        {"product": "Aster Book 14 Laptop", "merchant": "Northgate Electronics", "price": 65000, "bought": dates.add_months(laptop_end, -12),
-         "invoice": "NGE-20418", "months": 12, "note": "12 months manufacturer warranty from date of purchase."},
-        {"product": "Lumen Wireless Headphones", "merchant": "Soundhaus Audio", "price": 2499, "bought": today - timedelta(days=7),
-         "invoice": "SH-7731", "return_days": 10, "note": "Return within 10 days of purchase in original packaging."},
+        {"product": "Vireo Air 13 Laptop", "merchant": "Halden Computers", "price": 65000, "bought": dates.add_months(laptop_end, -12),
+         "invoice": "HC-30962", "months": 12, "note": "12 months manufacturer warranty from date of purchase."},
+        {"product": "Tessel Studio Headphones", "merchant": "Corvid Sound", "price": 2499, "bought": today - timedelta(days=7),
+         "invoice": "CS-4410", "return_days": 10, "note": "Return within 10 days of purchase in original packaging."},
         {"product": "Meridian S2 Smartwatch", "merchant": "Meridian Time Co.", "price": 8999, "bought": dates.add_months(today, -4),
          "invoice": "MT-55102", "months": 24, "note": "24 months manufacturer warranty from date of purchase."},
     ]

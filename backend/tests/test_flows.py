@@ -158,25 +158,25 @@ def test_time_machine_on_demo_records(alice):
     assert alice.call("POST", "/demo").status_code == 409
     names = lambda r: [x["product_name"] for x in r["purchases"]]  # noqa: E731
     r = ask(alice, "Which of my warranties expire next month?")
-    assert names(r) == ["Aster Book 14 Laptop"] and r["purchases"][0]["id"] and "Laptop" in r["answer"] and r["purchases"][0]["evidence"]
-    assert names(ask(alice, "Find my laptop invoice.")) == ["Aster Book 14 Laptop"]
+    assert names(r) == ["Vireo Air 13 Laptop"] and r["purchases"][0]["id"] and "Laptop" in r["answer"] and r["purchases"][0]["evidence"]
+    assert names(ask(alice, "Find my laptop invoice.")) == ["Vireo Air 13 Laptop"]
     r = ask(alice, "How much did I spend on electronics?")
     assert "₹76,498" in r["answer"] and len(r["purchases"]) == 3
-    assert names(ask(alice, "Which products are still within their return period?")) == ["Lumen Wireless Headphones"]
-    assert names(ask(alice, "Show purchases from Soundhaus Audio")) == ["Lumen Wireless Headphones"]
+    assert names(ask(alice, "Which products are still within their return period?")) == ["Tessel Studio Headphones"]
+    assert names(ask(alice, "Show purchases from Corvid Sound")) == ["Tessel Studio Headphones"]
     r = ask(alice, "Show purchases from Amazon.")
     assert r["purchases"] == [] and r["total_matches"] == 0 and "No purchases" in r["answer"]
     assert ask(alice, "Find my refrigerator invoice")["purchases"] == []
     assert len(ask(alice, "Which warranties are still active?")["purchases"]) == 2
     assert len(ask(alice, "What renews in the next 30 days?")["subscriptions"]) == 1
-    assert names(ask(alice, "What was my most expensive purchase?")) == ["Aster Book 14 Laptop"]
-    assert ask(alice, "Is my Lumen headphones still under warranty?")["answer"].endswith("no warranty is recorded for it.")
-    assert names(ask(alice, "purchases over 5000")) == ["Aster Book 14 Laptop", "Meridian S2 Smartwatch"] or len(ask(alice, "purchases over 5000")["purchases"]) == 2
+    assert names(ask(alice, "What was my most expensive purchase?")) == ["Vireo Air 13 Laptop"]
+    assert ask(alice, "Is my Tessel headphones still under warranty?")["answer"].endswith("no warranty is recorded for it.")
+    assert names(ask(alice, "purchases over 5000")) == ["Vireo Air 13 Laptop", "Meridian S2 Smartwatch"] or len(ask(alice, "purchases over 5000")["purchases"]) == 2
 
     d = alice.call("GET", "/dashboard/summary").json()
     assert d["purchase_value"] == [{"currency": "INR", "amount": 76498.0}] and d["active_warranties"] == 2 and d["has_demo"]
     at_risk = {x["product_name"] for x in d["at_risk"]}
-    assert "Lumen Wireless Headphones" in at_risk
+    assert "Tessel Studio Headphones" in at_risk
     assert d["money_at_risk"][0]["amount"] == sum(x["purchase_price"] for x in d["recent_purchases"] if x["product_name"] in at_risk)
     doc = alice.call("GET", "/purchases").json()["items"][0]["documents"][0]
     assert httpx.get(alice.call("GET", f"/documents/{doc['id']}/url").json()["url"]).content.startswith(b"%PDF")
