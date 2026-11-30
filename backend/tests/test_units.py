@@ -461,3 +461,28 @@ def test_invalid_search_intent_is_still_rejected(model):
     calls = model(json.dumps({"intent": "drop_table"}))
     _, engine, err = run(search_agent.run("what can I still return this week?", TODAY, []))
     assert engine == "rules" and err == "invalid_output" and len(calls) == 2
+
+
+# attachments ----------------------------------------------------------------------
+@pytest.mark.parametrize("sentence", [
+    "I have attached the proof of purchase (HC-30962.pdf) for your reference.", "Please find attached my invoice.", "I've enclosed a copy of the receipt.",
+    "Attached is the invoice HC-30962.pdf.", "A copy of my invoice is attached.", "I am attaching the receipt for your records."])
+def test_claims_never_say_a_document_is_attached(sentence):
+    body = f"Dear Halden Computers,\n\nThe screen flickers. {sentence} Please advise.\n\n[Your name]"
+    out = claim_agent.unattached(body, True)
+    assert out == f"Dear Halden Computers,\n\nThe screen flickers. {claim_agent.PROOF} Please advise.\n\n[Your name]"
+    assert claim_agent.unattached(body, False) == "Dear Halden Computers,\n\nThe screen flickers. Please advise.\n\n[Your name]"
+
+
+@pytest.mark.parametrize("body", [
+    "The strap attached to the watch broke.\n\nPlease advise.", "The cable that came attached no longer charges the phone. Please advise.",
+    f"The screen flickers. {claim_agent.PROOF} Please advise."])
+def test_other_wording_about_attached_parts_is_left_alone(body):
+    assert claim_agent.unattached(body, True) == body
+
+
+def test_attachment_wording_is_fixed_in_a_model_draft(model):
+    model(json.dumps({"subject": "Warranty request", "body": "Dear Northgate,\n\nMy screen flickers. I have attached the invoice.\n\n[Your name]"}))
+    bought = {**PURCHASE, "documents": [{"id": "d1", "file_name": "N-1.pdf"}]}
+    draft, _, engine, err = run(claim_agent.run(bought, "warranty", "Screen flickers", TODAY))
+    assert engine == "model" and err is None and "attach" not in draft.body.lower() and claim_agent.PROOF in draft.body

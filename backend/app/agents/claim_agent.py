@@ -88,6 +88,25 @@ _LEGAL = re.compile(r"consumer (protection|court|rights)|legal|lawyer|lawsuit|by
 _ASSERTS = re.compile(r"(is|still|remains|are) (\w+ )?(covered|under warranty|within (the |its )?(warranty|return))", re.I)
 
 
+PROOF = "I can share a copy of the proof of purchase."
+_ATTACHED = re.compile(
+    r"[^.!?\n]*?\b(?:(?:i|we)(?:\s+have|'ve|\u2019ve|\s+am|'m|\u2019m|\s+are)?(?:\s+also)?\s+(?:attach|enclos)\w*|please\s+(?:find|see)\b[^.!?\n]{0,40}\b(?:attach|enclos)\w*"
+    r"|(?:^|(?<=[.!?]\s)|(?<=\n))(?:attached|enclosed)\b|(?:is|are)\s+(?:also\s+)?(?:attached|enclosed)\b)"
+    r"(?:[^.!?\n]|[.](?=\S))*[.!?]?", re.I)
+
+
+def unattached(body: str, has_proof: bool) -> str:
+    """TrueTally sends nothing, so a draft may offer the proof of purchase but not say it is attached."""
+    offered = not has_proof or PROOF in body
+
+    def swap(_):
+        nonlocal offered
+        text, offered = ("" if offered else PROOF), True
+        return text
+    body = re.sub(r"[ \t]+", " ", _ATTACHED.sub(lambda m: (" " if m.group(0)[:1] == " " else "") + swap(m), body))
+    return re.sub(r"\n{3,}", "\n\n", re.sub(r" *\n *", "\n", body)).strip()
+
+
 def figures(s: str) -> set[str]:
     return {n.lstrip("0") or "0" for n in re.findall(r"\d+", s.replace(",", ""))}
 
@@ -107,6 +126,7 @@ async def run(p: dict, kind: str, issue: str, today: date) -> tuple[ClaimDraft, 
     try:
         payload = {"request": ASK[kind], "status": f["status"], "confirmed": {x["label"]: x["value"] for x in f["confirmed"]}}
         draft = await llm.complete(prompts.CLAIM, f"FACTS: {json.dumps(payload, ensure_ascii=False)}\n<issue>{issue}</issue>", ClaimDraft, max_tokens=1200)
+        draft.body = unattached(draft.body, bool(p["documents"]))
         if safe(draft, p, issue, f):
             return draft, f, "model", None
         return template(p, kind, issue, f), f, "rules", "unsupported_statement"
