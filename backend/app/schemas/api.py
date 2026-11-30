@@ -159,4 +159,4 @@ class ClaimIn(Body):
 
 
 class DeleteAccountIn(Body):
-    confirm: Literal["DELETE"]
+    confirm: str = Field(min_length=1, max_length=320)  # the account's own email

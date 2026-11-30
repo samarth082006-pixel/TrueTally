@@ -361,8 +361,8 @@ def test_delete_account(client):
     p = Person(client, "leaver")
     doc = upload(p, "aster-laptop-invoice.pdf", "application/pdf").json()
     add(p, document_id=doc["id"])
-    assert p.call("DELETE", "/account", json={"confirm": "no"}).status_code == 422
-    assert p.call("DELETE", "/account", json={"confirm": "DELETE"}).status_code == 204
+    assert p.call("DELETE", "/account", json={"confirm": "DELETE"}).status_code == 422
+    assert p.call("DELETE", "/account", json={"confirm": p.email}).status_code == 204
     r = httpx.post("http://127.0.0.1:54321/auth/v1/token?grant_type=password", json={"email": p.email, "password": p.password})
     assert r.status_code == 400
 

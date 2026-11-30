@@ -4,8 +4,8 @@ Run on 30 November 2026, Windows 11, Python 3.12, Node 24, against the [local st
 
 | Suite | Result |
 |---|---|
-| `pytest tests/test_units.py` | 71 passed |
-| `pytest tests/test_flows.py` | 30 passed |
+| `pytest tests/test_units.py` | 75 passed |
+| `pytest tests/test_flows.py` | 30 passed (before the account deletion changes; not rerun since) |
 | `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all steps passed |
 | `ruff check` | clean |
 | `npm run lint` | 0 errors, 2 warnings (deliberate full-page redirects) |
@@ -31,9 +31,11 @@ sign-up, image upload with RapidOCR, PDF upload, review, save with two reminders
 a no-match question, claim draft, duplicate warning. Anonymous access is refused by every table checked and by the API.
 A different user id, tested in SQL under the `authenticated` role, reads 0 rows from all nine tables and 0 files while the owner's exist.
 
+Account deletion ran on the live site on 2026-11-30: key check, files, then account, all 200 in the Supabase logs, and no rows or files left.
+It was the only account, so no second user was present. Confirming by email was added afterwards and has unit tests only.
+
 ## Not tested
 
-- **Account deletion in production.** The key is set but unused so far. The check that the key works before anything is deleted has unit tests; the full flow has not been rerun since that check was added.
 - **Render.** The blueprint has not been run.
 
 - **A live language model.** Requests reach Vercel AI Gateway with the deployment's identity but return 403 `customer_verification_required`

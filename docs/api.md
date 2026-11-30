@@ -28,7 +28,7 @@ Errors: `{"error": {"code": "not_found", "message": "Purchase not found.", "deta
 | `GET /dashboard/summary` | Overview figures |
 | `GET, PATCH /profile` | Name, timezone, currency |
 | `POST, DELETE /demo` | Add or remove labelled fictional records |
-| `DELETE /account` | `{"confirm": "DELETE"}` |
+| `DELETE /account` | `{"confirm": "<the account's email>"}` |
 | `GET /health` | Public |
 
 Limits per user per minute: upload 20, analyze 10, search 30, claim 10, demo 5. They are held in memory, so they apply per instance.

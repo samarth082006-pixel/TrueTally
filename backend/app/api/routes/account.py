@@ -41,6 +41,8 @@ async def remove_demo(u: CurrentUser):
 @router.delete("/account", status_code=204)
 async def delete_account(body: DeleteAccountIn, u: CurrentUser):
     """The only use of the service-role key, and only for the id in the verified token."""
+    if body.confirm.strip().lower() != (u.email or "DELETE").lower():
+        raise ApiError(422, "confirmation_mismatch", "That isn't the email of the account you're logged in to. Nothing was deleted.")
     key = get_settings().supabase_service_role_key
     if not key:
         raise ApiError(503, "not_configured", "Account deletion isn't configured on this server.")

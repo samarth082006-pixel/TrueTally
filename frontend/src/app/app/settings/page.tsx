@@ -49,25 +49,26 @@ function ProfileForm({ profile }: { profile: Profile }) {
   )
 }
 
-function DeleteAccount() {
+function DeleteAccount({ email }: { email: string | null }) {
+  const expected = email ?? "DELETE"
   const [text, setText] = useState("")
   const [busy, setBusy] = useState(false)
   return (
-    <Dialog>
+    <Dialog onOpenChange={() => setText("")}>
       <DialogTrigger asChild><Button variant="destructive">Delete account</Button></DialogTrigger>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Delete your account?</DialogTitle>
-          <DialogDescription>This permanently deletes every purchase, document, reminder and subscription you saved.</DialogDescription>
+          <DialogDescription>You are logged in as <strong className="break-all text-foreground">{email ?? "an account without an email"}</strong>. This permanently deletes that account and every purchase, document, reminder and subscription in it. There is no undo.</DialogDescription>
         </DialogHeader>
-        <Field label="Type DELETE to confirm">{(p) => <Input {...p} autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} />}</Field>
+        <Field label={email ? "Type this account's email to confirm" : "Type DELETE to confirm"}>{(p) => <Input {...p} autoComplete="off" autoCapitalize="none" spellCheck={false} value={text} onChange={(e) => setText(e.target.value)} />}</Field>
         <Button
           variant="destructive"
-          disabled={text !== "DELETE" || busy}
+          disabled={text.trim().toLowerCase() !== expected.toLowerCase() || busy}
           onClick={async () => {
             setBusy(true)
             try {
-              await api("/account", { method: "DELETE", body: { confirm: "DELETE" } })
+              await api("/account", { method: "DELETE", body: { confirm: text.trim() } })
               await supabase().auth.signOut({ scope: "local" })
             } catch (e) {
               toast.error(message(e))
@@ -112,7 +113,7 @@ export default function Settings() {
         <Panel title="Delete account">
           <div className="flex flex-wrap items-center justify-between gap-4 p-5">
             <p className="max-w-[48ch] text-sm text-muted-foreground">Removes your account and everything in it, including stored files.</p>
-            <DeleteAccount />
+            {profile && <DeleteAccount email={profile.email} />}
           </div>
         </Panel>
       </div>

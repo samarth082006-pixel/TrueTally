@@ -11,6 +11,7 @@ from app.agents import action_agent, claim_agent, llm, policy_agent, purchase_ag
 from app.agents.orchestrator import compute_deadlines
 from app.dependencies import decode_token
 from app.schemas.agents import ActionPlan, ClaimDraft, Extracted, PolicyExtraction, PurchaseExtraction, SearchCriteria
+from app.schemas.api import DeleteAccountIn
 from app.services import pdf_service, reminder_service
 from app.services.search_service import term_matches
 from app.utils import dates, money
@@ -375,7 +376,7 @@ def test_deployment_identity_goes_only_to_the_gateway(monkeypatch):
 
 
 # account deletion ------------------------------------------------------------
-def delete_account_with(monkeypatch, check_status):
+def delete_account_with(monkeypatch, check_status, confirm="me@example.com"):
     from app.api.routes import account
     calls = []
 
@@ -395,7 +396,7 @@ def delete_account_with(monkeypatch, check_status):
     monkeypatch.setattr(account.storage_service, "remove", remove)
     error = None
     try:
-        run(account.delete_account(None, SimpleNamespace(id="u1", db=SimpleNamespace(select=select))))
+        run(account.delete_account(DeleteAccountIn(confirm=confirm), SimpleNamespace(id="u1", email="me@example.com", db=SimpleNamespace(select=select))))
     except ApiError as e:
         error = e
     return calls, error
@@ -405,6 +406,16 @@ def delete_account_with(monkeypatch, check_status):
 def test_rejected_key_deletes_nothing(monkeypatch, status):
     calls, error = delete_account_with(monkeypatch, status)
     assert calls == ["GET"] and error is not None and "Nothing was deleted" in str(vars(error))
+
+
+@pytest.mark.parametrize("confirm", ["DELETE", "other@example.com", " "])
+def test_another_accounts_email_deletes_nothing(monkeypatch, confirm):
+    calls, error = delete_account_with(monkeypatch, 200, confirm)
+    assert calls == [] and error.status == 422
+
+
+def test_confirmation_ignores_case_and_spaces(monkeypatch):
+    assert delete_account_with(monkeypatch, 200, " Me@Example.com ")[0][-1] == "DELETE"
 
 
 def test_working_key_deletes_files_then_account(monkeypatch):
