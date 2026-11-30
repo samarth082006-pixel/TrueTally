@@ -1,6 +1,6 @@
 """Regenerates app icons and the fictional sample receipts in frontend/public.
 Run: backend/.venv/Scripts/python dev/make_assets.py"""
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
@@ -116,6 +116,6 @@ def invoice(path: Path, bought: date) -> None:
 
 
 today = date.today()
-receipt(today - timedelta(days=7)).save(PUBLIC / "samples/lumen-headphones-receipt.png", optimize=True)
-invoice(PUBLIC / "samples/aster-laptop-invoice.pdf", today - timedelta(days=2))
+receipt(today).save(PUBLIC / "samples/lumen-headphones-receipt.png", optimize=True)
+invoice(PUBLIC / "samples/aster-laptop-invoice.pdf", today)
 print("assets written to", PUBLIC)
