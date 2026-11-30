@@ -358,13 +358,20 @@ def test_delete_purchase_removes_the_file(alice):
 
 
 def test_delete_account(client):
-    p = Person(client, "leaver")
+    p, other = Person(client, "leaver"), Person(client, "stayer")
+    kept = upload(other, "aster-laptop-invoice.pdf", "application/pdf").json()
+    add(other, document_id=kept["id"])
     doc = upload(p, "aster-laptop-invoice.pdf", "application/pdf").json()
     add(p, document_id=doc["id"])
     assert p.call("DELETE", "/account", json={"confirm": "DELETE"}).status_code == 422
+    assert p.call("DELETE", "/account", json={"confirm": other.email}).status_code == 422
+    assert p.call("GET", f"/documents/{doc['id']}/status").status_code == 200, "a refused deletion touches nothing"
     assert p.call("DELETE", "/account", json={"confirm": p.email}).status_code == 204
     r = httpx.post("http://127.0.0.1:54321/auth/v1/token?grant_type=password", json={"email": p.email, "password": p.password})
     assert r.status_code == 400
+    assert len(other.call("GET", "/purchases").json()["items"]) == 1
+    url = other.call("GET", f"/documents/{kept['id']}/url").json()["url"]
+    assert httpx.get(url).content.startswith(b"%PDF"), "another account keeps its records and files"
 
 
 def test_cors_and_health(client):

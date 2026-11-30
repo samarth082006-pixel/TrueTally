@@ -98,7 +98,7 @@ export default function Settings() {
         <InstallCard />
         <Panel title="Document reading">
           <p className="px-5 py-4 text-sm text-muted-foreground">
-            {!ai ? "Checking" : `Text recognition: ${ocr || "not available"}. ${ai.model_configured ? `AI model: ${ai.model}.` : "No AI model is connected, so details are read with pattern matching."}`}
+            {!ai ? "Checking" : `Text recognition: ${ocr || "not available"}. ${ai.model_configured ? `AI model: ${ai.model}. If it can't be reached, details are read with pattern matching and marked that way.` : "No AI model is connected, so details are read with pattern matching."}`}
           </p>
         </Panel>
         <Panel title="Demo records">

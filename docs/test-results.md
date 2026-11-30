@@ -5,8 +5,8 @@ Run on 30 November 2026, Windows 11, Python 3.12, Node 24, against the [local st
 | Suite | Result |
 |---|---|
 | `pytest tests/test_units.py` | 76 passed |
-| `pytest tests/test_flows.py` | 30 passed (before the account deletion and demo record changes; not rerun since) |
-| `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all steps passed |
+| `pytest tests/test_flows.py` | 30 passed |
+| `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all 41 steps passed, five runs in a row |
 | `ruff check` | clean |
 | `npm run lint` | 0 errors, 2 warnings (deliberate full-page redirects) |
 | `npm run build` | passes |
@@ -32,7 +32,8 @@ a no-match question, claim draft, duplicate warning. Anonymous access is refused
 A different user id, tested in SQL under the `authenticated` role, reads 0 rows from all nine tables and 0 files while the owner's exist.
 
 Account deletion ran on the live site on 2026-11-30: key check, files, then account, all 200 in the Supabase logs, and no rows or files left.
-It was the only account, so no second user was present. Confirming by email was added afterwards: unit tests, and the live dialog showed the email and stayed disabled for `DELETE`. Not run end to end.
+It was the only account, so no second user was present. Confirming by email was added afterwards. Locally it is tested end to end in the API and the browser, with a second account that keeps its records and files.
+On the live site only the dialog was checked: it shows the email and stays disabled for `DELETE`.
 
 ## Not tested
 

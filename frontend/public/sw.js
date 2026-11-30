@@ -22,7 +22,8 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET" || url.origin !== self.location.origin) return
 
   if (request.mode === "navigate") {
-    event.respondWith(fetch(request).catch(() => caches.match(OFFLINE)))
+    // One dropped connection isn't "offline": try again before saying so.
+    event.respondWith(fetch(request).catch(() => fetch(request)).catch(() => caches.match(OFFLINE)))
     return
   }
   if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
