@@ -6,7 +6,7 @@ Run on 30 November 2026, Windows 11, Python 3.12, Node 24, against the [local st
 |---|---|
 | `pytest tests/test_units.py` | 93 passed |
 | `pytest tests/test_flows.py` | 30 passed |
-| `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all 41 steps passed, three runs in a row |
+| `dev/e2e/flow.mjs` in Edge: desktop, tablet, phone | all 44 steps passed, three runs in a row |
 | `ruff check` | clean |
 | `npm run lint` | 0 errors, 2 warnings (deliberate full-page redirects) |
 | `npm run build` | passes |
@@ -37,6 +37,7 @@ On the live site only the dialog was checked: it shows the email and stays disab
 
 ## Not tested
 
+- **A real Google sign-in.** The button, redirect and cancelled flow are tested against a stubbed provider.
 - **Render.** The blueprint has not been run.
 
 - **Model accuracy at scale.** On 2026-11-30 the live site used Groq `openai/gpt-oss-120b`: one sample PDF was read correctly (three agents)

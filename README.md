@@ -62,6 +62,8 @@ UI says so.
 **Supabase**
 - Run the migrations as above.
 - Authentication > URL configuration: set Site URL to your Vercel URL and add `https://YOUR-APP/auth/callback**` to the redirect list.
+- Google sign-in (optional): create a Google OAuth web client with redirect URI `https://YOUR-REF.supabase.co/auth/v1/callback`, then enable
+  Google under Authentication > Sign In / Providers. The button appears by itself once it is on. Keep email confirmation on with it.
 - Supabase's built-in email is rate-limited. Add your own SMTP for real users.
 - Token signing: new projects use asymmetric keys, which the backend verifies through JWKS. For legacy projects set `SUPABASE_JWT_SECRET`.
 

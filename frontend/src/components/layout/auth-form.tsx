@@ -4,6 +4,7 @@ import Link from "next/link"
 import { useRouter, useSearchParams } from "next/navigation"
 import { Suspense, useState, type FormEvent } from "react"
 
+import { GoogleButton } from "@/components/layout/google-button"
 import { Button } from "@/components/ui/button"
 import { Field } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
@@ -17,6 +18,11 @@ const COPY: Record<Mode, { title: string; lead: string; action: string; busy: st
   register: { title: "Create your vault", lead: "Free to use. No card, no bank connection.", action: "Create account", busy: "Creating account…" },
   forgot: { title: "Reset your password", lead: "We'll email you a link to choose a new one.", action: "Send reset link", busy: "Sending…" },
   reset: { title: "Choose a new password", lead: "Use at least 8 characters.", action: "Save password", busy: "Saving…" },
+}
+
+const LANDING_ERRORS: Record<string, string> = {
+  link: "That link has expired or was already used. Request a new one.",
+  google: "Google sign-in didn't finish. Try again, or use your email.",
 }
 
 function explain(code: string | undefined, fallback: string) {
@@ -39,7 +45,7 @@ function Form({ mode }: { mode: Mode }) {
   const router = useRouter()
   const params = useSearchParams()
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState(params.get("error") === "link" ? "That link has expired or was already used. Request a new one." : "")
+  const [error, setError] = useState(LANDING_ERRORS[params.get("error") ?? ""] ?? "")
   const [sent, setSent] = useState("")
   const c = COPY[mode]
 
@@ -109,6 +115,7 @@ function Form({ mode }: { mode: Mode }) {
           <Button type="submit" size="lg" className="w-full" disabled={busy}>{busy ? c.busy : c.action}</Button>
         </form>
       )}
+      {(mode === "login" || mode === "register") && !sent && <GoogleButton next={safeNext(params.get("next"))} onError={setError} />}
       <div className="mt-6 flex flex-wrap justify-between gap-3 text-sm text-muted-foreground">
         {mode === "login" && (
           <>
